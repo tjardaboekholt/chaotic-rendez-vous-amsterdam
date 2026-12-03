@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaotic Rendez-Vous IV · Amsterdam</title>
+<meta name="description" content="Chaotic Rendez-Vous: an informal workshop series on chaos in dynamical astronomy. Fourth meeting, Amsterdam.">
+<style>
+  /* ------------------------------------------------------------------
+     Edit colours and fonts here.
+     Anything still to be filled in is marked with class="tbc"
+     (shown with a dashed underline) — search the file for "tbc".
+     ------------------------------------------------------------------ */
+  :root {
+    --bg: #fbfaf7;
+    --ink: #1d2230;
+    --muted: #5d6475;
+    --line: #e3e0d8;
+    --accent: #c2410c;      /* Amsterdam orange-red */
+    --accent-soft: #fdeee6;
+    --navy: #14213d;
+    --card: #ffffff;
+    --maxw: 980px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.6 var(--sans);
+  }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* Navigation */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(251,250,247,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; gap: 22px; height: 54px; overflow-x: auto; }
+  nav .brand { font-family: var(--serif); font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  nav .links { display: flex; gap: 18px; margin-left: auto; }
+  nav .links a { color: var(--muted); text-decoration: none; font-size: 15px; white-space: nowrap; }
+  nav .links a:hover { color: var(--accent); }
+
+  /* Hero */
+  header.hero {
+    position: relative;
+    background: var(--navy);
+    color: #f4f1ea;
+    overflow: hidden;
+  }
+  #lorenz { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
+  .hero .wrap { position: relative; padding: 96px 24px 84px; }
+  .hero .series { letter-spacing: 0.18em; text-transform: uppercase; font-size: 13px; color: #f7b18f; margin: 0 0 12px; }
+  .hero h1 { font-family: var(--serif); font-size: clamp(40px, 7vw, 68px); line-height: 1.05; margin: 0 0 18px; font-weight: 700; }
+  .hero .meta { font-size: 19px; margin: 0 0 28px; color: #dcd7cc; }
+  .hero .meta strong { color: #fff; font-weight: 600; }
+  .btn {
+    display: inline-block; padding: 11px 20px; border-radius: 999px;
+    background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px;
+  }
+  .btn.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.4); margin-left: 8px; }
+
+  /* Sections */
+  section { padding: 64px 0; border-bottom: 1px solid var(--line); }
+  section h2 { font-family: var(--serif); font-size: 32px; margin: 0 0 8px; }
+  section .lede { color: var(--muted); margin: 0 0 28px; max-width: 680px; }
+  .tbc { border-bottom: 1px dashed var(--accent); background: var(--accent-soft); padding: 0 3px; }
+
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  /* Series timeline */
+  .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .timeline li {
+    position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 18px;
+  }
+  .timeline .num { font-family: var(--serif); font-size: 34px; color: #c9c3b6; line-height: 1; }
+  .timeline .city { font-weight: 700; font-size: 18px; margin-top: 6px; }
+  .timeline .when { color: var(--muted); font-size: 15px; }
+  .timeline li.current { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .timeline li.current .num { color: var(--accent); }
+  .timeline .tag { position: absolute; top: 14px; right: 14px; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+  .timeline a { font-size: 14px; }
+
+  /* Programme */
+  .days { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .day h3 { margin: 0 0 12px; font-size: 18px; }
+  .day h3 span { color: var(--muted); font-weight: 400; font-size: 15px; }
+  .slot { display: grid; grid-template-columns: 58px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .slot time { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .slot.talk b { color: var(--accent); font-weight: 600; }
+  .note { font-size: 14.5px; color: var(--muted); margin-top: 18px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 15.5px; }
+  th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  th { background: #f3f0e9; font-weight: 600; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  tr:last-child td { border-bottom: 0; }
+
+  .two { display: grid; gap: 28px; grid-template-columns: 1.1fr 1fr; align-items: start; }
+  .map { width: 100%; height: 300px; border: 1px solid var(--line); border-radius: 12px; }
+  dl { margin: 0; }
+  dt { font-weight: 600; margin-top: 14px; }
+  dd { margin: 2px 0 0; color: var(--muted); }
+
+  /* Previous editions */
+  .edition { display: grid; grid-template-columns: 220px 1fr; gap: 28px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .edition:first-of-type { border-top: 0; padding-top: 8px; }
+  .edition .num { font-family: var(--serif); font-size: 44px; line-height: 1; color: #c9c3b6; }
+  .edition.current .num { color: var(--accent); }
+  .edition h3 { margin: 6px 0 2px; font-size: 20px; }
+  .edition .when { color: var(--muted); font-size: 15px; margin: 0 0 8px; }
+  .edition p { margin: 0 0 10px; font-size: 15.5px; }
+  .gallery { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .gallery.wide { grid-template-columns: 1fr; }
+  .gallery a { display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: #eee; }
+  .gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .25s; }
+  .gallery.wide img { aspect-ratio: auto; max-height: 460px; }
+  .gallery a:hover img { transform: scale(1.04); }
+  .caption { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .questions { margin: 14px 0 0; padding-left: 20px; font-size: 15px; color: var(--ink); }
+  .questions li { margin: 3px 0; }
+  @media (max-width: 760px) { .edition { grid-template-columns: 1fr; gap: 12px; } }
+
+  footer { padding: 36px 0 48px; color: var(--muted); font-size: 14.5px; }
+
+  @media (max-width: 760px) {
+    .two { grid-template-columns: 1fr; }
+    nav .links { display: none; }
+    .btn.ghost { margin: 10px 0 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">Chaotic Rendez-Vous</a>
+    <div class="links">
+      <a href="#about">About</a>
+      <a href="#series">Series</a>
+      <a href="#programme">Programme</a>
+      <a href="#venue">Venue</a>
+      <a href="#hotels">Hotels</a>
+      <a href="#participants">Participants</a>
+      <a href="#contact">Attendance</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="lorenz" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="series">Chaotic Rendez-Vous · fourth meeting</p>
+    <h1>Chaos in Amsterdam</h1>
+    <p class="meta">
+      <strong>8–12 February 2027</strong> · Anton Pannekoek Institute for Astronomy, University of Amsterdam
+    </p>
+    <a class="btn" href="#series">Previous meetings</a>
+    <a class="btn ghost" href="#contact">Attendance by invitation</a>
+  </div>
+</header>
+
+<main>
+
+<section id="about">
+  <div class="wrap">
+    <h2>About the meeting</h2>
+    <p class="lede">
+      Chaotic Rendez-Vous is an informal meeting among friendly colleagues working on chaos and
+      unpredictability in dynamical astronomy: few-body systems, star clusters, planetary systems, comets and beyond.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>Discussion first</h3>
+        <p>We keep the talks few and short, with plenty of time for questions, blackboard sessions and arguments over coffee.</p>
+      </div>
+      <div class="card">
+        <h3>Time to collaborate</h3>
+        <p>Afternoons are kept open so people can work together on existing projects or start new ones. Bring a problem you're stuck on.</p>
+      </div>
+      <div class="card">
+        <h3>Chaos from elsewhere</h3>
+        <p>Each meeting invites one or two guest speakers who look at chaos from outside astrophysics.</p>
+      </div>
+      <div class="card">
+        <h3>Open, friendly, small</h3>
+        <p>Share work in progress and half-baked ideas freely. Nobody here is out to scoop anyone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="series">
+  <div class="wrap">
+    <h2>The series</h2>
+    <p class="lede">Amsterdam is the fourth Chaotic Rendez-Vous. Here is a look back at the earlier meetings.</p>
+
+    <div class="edition">
+      <div>
+        <div class="num">I</div>
+        <h3>Edinburgh</h3>
+        <p class="when"><span class="tbc">Year</span></p>
+        <p>The first meeting, where it all started: chaos, whisky and haggis.</p>
+      </div>
+      <div>
+        <div class="gallery">
+          <a href="images/cr1-whisky.jpg"><img src="images/cr1-whisky.jpg" alt="Three whisky tasting glasses on a table" loading="lazy"></a>
+          <a href="images/cr1-haggis.jpg"><img src="images/cr1-haggis.jpg" alt="Haggis, neeps and tatties with a pint" loading="lazy"></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="edition">
+      <div>
+        <div class="num">II</div>
+        <h3>Edinburgh</h3>
+        <p class="when"><span class="tbc">Year</span></p>
+        <p>A week of open questions. Each day's questions were written up on the blackboard and argued over.</p>
+      </div>
+      <div>
+        <div class="gallery">
+          <a href="images/cr2-board-monday.jpg"><img src="images/cr2-board-monday.jpg" alt="Blackboard: Monday's questions" loading="lazy"></a>
+          <a href="images/cr2-board-tuesday.jpg"><img src="images/cr2-board-tuesday.jpg" alt="Blackboard: Tuesday's questions" loading="lazy"></a>
+          <a href="images/cr2-board-wednesday.jpg"><img src="images/cr2-board-wednesday.jpg" alt="Blackboard: Wednesday's questions" loading="lazy"></a>
+          <a href="images/cr2-board-thursday.jpg"><img src="images/cr2-board-thursday.jpg" alt="Blackboard: Thursday's questions" loading="lazy"></a>
+          <a href="images/cr2-board-friday.jpg"><img src="images/cr2-board-friday.jpg" alt="Blackboard: Friday's questions" loading="lazy"></a>
+          <a href="images/cr2-dinner.jpg"><img src="images/cr2-dinner.jpg" alt="Participants at the workshop dinner" loading="lazy"></a>
+        </div>
+        <p class="caption">A few of the questions from the blackboards:</p>
+        <ul class="questions">
+          <li>Can we quantify the "quality" or "flavour" of chaos?</li>
+          <li>Is the definition of chaos linked to irreversibility?</li>
+          <li>Are resonant orbits truly chaotic?</li>
+          <li>Is every comet chaotic?</li>
+          <li>Chaos without mixing, and mixing without chaos?</li>
+          <li>What is the Lyapunov timescale of the continuum limit? (N → ∞ ≠ N = ∞)</li>
+          <li>To what extent are low-precision calculations acceptable?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="edition">
+      <div>
+        <div class="num">III</div>
+        <h3>Trieste</h3>
+        <p class="when">23–27 February 2026 · IFPU</p>
+        <p>Held as the workshop <em>Chaos and Nonlinearity in Dynamical Astronomy</em> at the Institute for Fundamental Physics of the Universe.</p>
+        <p><a href="https://sites.google.com/view/chaos-and-nonlinearity/home">Meeting website →</a></p>
+      </div>
+      <div>
+        <div class="gallery wide">
+          <a href="images/cr3-group.jpg"><img src="images/cr3-group.jpg" alt="Group photo of participants on a terrace above the Trieste coast" loading="lazy"></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="edition current">
+      <div>
+        <div class="num">IV</div>
+        <h3>Amsterdam</h3>
+        <p class="when">8–12 February 2027 · API, University of Amsterdam</p>
+      </div>
+      <div><p>This meeting. See the details below.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="programme">
+  <div class="wrap">
+    <h2>Programme</h2>
+    <p class="lede">Monday 8 – Friday 12 February 2027.</p>
+    <div class="card">
+      <h3>Programme to be announced</h3>
+      <p>The detailed programme will be posted here closer to the meeting. Expect a few talks in the mornings, two guest talks, and plenty of open time for discussion and collaboration.</p>
+    </div>
+  </div>
+</section>
+
+<section id="speakers">
+  <div class="wrap">
+    <h2>Guest speakers</h2>
+    <p class="lede">Two invited perspectives on chaos from outside dynamical astronomy.</p>
+    <div class="grid">
+      <div class="card">
+        <h3 class="tbc">Name</h3>
+        <p><span class="tbc">Affiliation</span> — <span class="tbc">one line on their angle on chaos (e.g. weather predictability, turbulence, neuroscience)</span></p>
+      </div>
+      <div class="card">
+        <h3 class="tbc">Name</h3>
+        <p><span class="tbc">Affiliation</span> — <span class="tbc">one line on their angle on chaos</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="venue">
+  <div class="wrap">
+    <h2>Venue</h2>
+    <p class="lede">The meeting takes place at the Anton Pannekoek Institute for Astronomy, Amsterdam Science Park.</p>
+    <div class="two">
+      <dl>
+        <dt>Address</dt>
+        <dd>Anton Pannekoek Institute for Astronomy<br>University of Amsterdam<br>Science Park 904, 1098 XH Amsterdam</dd>
+        <dt>Room</dt>
+        <dd><span class="tbc">Room number / name</span></dd>
+        <dt>Getting there</dt>
+        <dd>
+          Amsterdam Science Park station is a short walk from the building.
+          From Schiphol Airport, take the train towards Amsterdam and change once
+          (<span class="tbc">check the current route on <a href="https://www.ns.nl/en">ns.nl</a></span>).
+          From the city centre, take the train or the bus to Science Park.
+        </dd>
+        <dt>On arrival</dt>
+        <dd><span class="tbc">Reception / badge / wifi (eduroam) details</span></dd>
+      </dl>
+      <iframe class="map" title="Map of Amsterdam Science Park"
+        loading="lazy"
+        src="https://www.openstreetmap.org/export/embed.html?bbox=4.9420%2C52.3500%2C4.9640%2C52.3600&amp;layer=mapnik&amp;marker=52.3550%2C4.9550"></iframe>
+    </div>
+  </div>
+</section>
+
+<section id="hotels">
+  <div class="wrap">
+    <h2>Accommodation</h2>
+    <p class="lede">
+      Amsterdam hotels fill up quickly and get expensive, so book early. Staying in Amsterdam-Oost or near
+      Amstel / Muiderpoort station keeps the trip to Science Park short.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3 class="tbc">Hotel name</h3>
+        <p><span class="tbc">Area · ~XX min to Science Park · price range</span><br><a href="#" class="tbc">website</a></p>
+      </div>
+      <div class="card">
+        <h3 class="tbc">Hotel name</h3>
+        <p><span class="tbc">Area · ~XX min to Science Park · price range</span><br><a href="#" class="tbc">website</a></p>
+      </div>
+      <div class="card">
+        <h3 class="tbc">Hotel name</h3>
+        <p><span class="tbc">Area · ~XX min to Science Park · price range</span><br><a href="#" class="tbc">website</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="participants">
+  <div class="wrap">
+    <h2>Participants</h2>
+    <p class="lede">Confirmed participants so far.</p>
+    <table>
+      <thead><tr><th>Name</th><th>Institute</th><th>Interests</th></tr></thead>
+      <tbody>
+        <tr><td>Tjarda Boekholt</td><td>Anton Pannekoek Institute, University of Amsterdam</td><td>Few-body chaos, binaries &amp; triples, N-body methods</td></tr>
+        <tr><td class="tbc">Name</td><td class="tbc">Institute</td><td class="tbc">Interests</td></tr>
+        <tr><td class="tbc">Name</td><td class="tbc">Institute</td><td class="tbc">Interests</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Attendance &amp; contact</h2>
+    <p class="lede">
+      Chaotic Rendez-Vous is a small meeting, and attendance is by invitation only. Invited participants will receive practical details by email.
+    </p>
+    <dl>
+      <dt>Organiser</dt>
+      <dd>Tjarda Boekholt (Anton Pannekoek Institute, University of Amsterdam)</dd>
+      <dt>Email</dt>
+      <dd><span class="tbc">your.email@uva.nl</span></dd>
+      <dt>Fee</dt>
+      <dd><span class="tbc">None / covers lunches and dinner</span></dd>
+    </dl>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Chaotic Rendez-Vous IV · Amsterdam, 8–12 February 2027 ·
+    Supported by <span class="tbc">funders</span>.
+    The header shows a Lorenz attractor, computed live in your browser.
+  </div>
+</footer>
+
+<script>
+/* Lorenz attractor drawn behind the header. Static if the user prefers reduced motion. */
+(function () {
+  const canvas = document.getElementById('lorenz');
+  const ctx = canvas.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sigma = 10, rho = 28, beta = 8 / 3, dt = 0.004;
+  let W, H, x, y, z, frames = 0;
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    x = 0.1; y = 0; z = 0; frames = 0;
+  }
+  function project(px, pz) {
+    const s = Math.min(W / 70, H / 55);
+    return [W * 0.72 + px * s, H * 0.98 - pz * s * 0.95];
+  }
+  function step(n) {
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < n; i++) {
+      const [x0, y0] = project(x, z);
+      const dx = sigma * (y - x), dy = x * (rho - z) - y, dz = x * y - beta * z;
+      x += dx * dt; y += dy * dt; z += dz * dt;
+      const [x1, y1] = project(x, z);
+      ctx.strokeStyle = 'hsla(' + (18 + z) + ', 85%, 62%, 0.35)';
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+  }
+  function loop() {
+    step(12);
+    if (++frames < 4000) requestAnimationFrame(loop);
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); if (reduce) step(20000); });
+  if (reduce) step(20000); else loop();
+})();
+</script>
+</body>
+</html>
